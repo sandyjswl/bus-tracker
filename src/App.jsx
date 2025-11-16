@@ -151,7 +151,7 @@ function App() {
     <div className="app">
       <header className="header">
         <div className="header-content">
-          <h1>🚌 Tallinn Bus Tracker</h1>
+          <h1>🚌 Tallinn Bus Tracker for Sandeep</h1>
           <p className="subtitle">Real-time Departures - Bus 15 & 39</p>
           <p className="stop-id">
             Tracking: {[...new Set(stopInfo.stops.map(s => s.name))].join(' • ')}
