@@ -237,6 +237,24 @@ Each card features:
 - Loading indicator during refresh
 - Accurate time calculations regardless of your location
 
+## 📲 Install as Android App
+
+This app is a **Progressive Web App (PWA)** and can be installed on your Android phone!
+
+### Quick Install Steps:
+1. **Deploy** the app to Netlify/Vercel (see deployment section above)
+2. **Open** the URL in Chrome on your Android phone
+3. **Tap "Add to Home Screen"** when prompted
+4. **Enjoy** - works like a native app!
+
+### PWA Features:
+✅ Works offline | ✅ Fullscreen mode | ✅ Home screen icon | ✅ Auto-updates
+
+**📖 Full guide:** See `QUICK_START.md` for step-by-step instructions  
+**🔧 Advanced:** See `ANDROID_APP.md` for building a real APK with Capacitor
+
+---
+
 ## Contributing
 
 Feel free to submit issues and enhancement requests!
@@ -244,3 +262,7 @@ Feel free to submit issues and enhancement requests!
 ## License
 
 MIT
+
+---
+
+**Built with ❤️ for Sandeep's daily commute in Tallinn** 🚌🇪🇪
