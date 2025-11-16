@@ -197,26 +197,31 @@ function App() {
                 </tr>
               </thead>
               <tbody>
-                {departures.map((departure, index) => (
-                  <tr key={index} className={index === 0 ? 'next-bus' : ''}>
-                    <td className="bus-number">
-                      <span className={`bus-badge bus-${departure.busNumber}`}>{departure.busNumber}</span>
-                    </td>
-                    <td className="destination">{departure.destination}</td>
-                    <td className="stop-name">{departure.stopName}</td>
-                    <td className="expected-time">{departure.expectedTime}</td>
-                    <td className="time-remaining">
-                      <strong>{departure.timeRemaining}</strong>
-                    </td>
-                    <td className="status">
-                      {departure.isRealtime ? (
-                        <span className="realtime-badge">🟢 Live</span>
-                      ) : (
-                        <span className="scheduled-badge">🔵 Scheduled</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {departures.map((departure, index) => {
+                  const isUrgent = departure.timeRemainingMinutes < 5
+                  const rowClass = isUrgent ? 'urgent-bus' : (index === 0 ? 'next-bus' : '')
+                  
+                  return (
+                    <tr key={index} className={rowClass}>
+                      <td className="bus-number">
+                        <span className={`bus-badge bus-${departure.busNumber}`}>{departure.busNumber}</span>
+                      </td>
+                      <td className="destination">{departure.destination}</td>
+                      <td className="stop-name">{departure.stopName}</td>
+                      <td className="expected-time">{departure.expectedTime}</td>
+                      <td className="time-remaining">
+                        <strong className={isUrgent ? 'urgent-time' : ''}>{departure.timeRemaining}</strong>
+                      </td>
+                      <td className="status">
+                        {departure.isRealtime ? (
+                          <span className="realtime-badge">🟢 Live</span>
+                        ) : (
+                          <span className="scheduled-badge">🔵 Scheduled</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
 

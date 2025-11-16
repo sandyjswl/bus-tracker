@@ -17,6 +17,7 @@ A real-time bus departure tracker for Tallinn's public transport system, trackin
 - ✅ **Responsive design** for all devices
 - ✅ **Error handling** with retry functionality
 - ✅ **Simple architecture** - frontend only, no backend needed!
+- ✅ **Urgent departure highlighting** - buses arriving in <5 minutes highlighted in green with bold text
 
 ## Tech Stack
 
@@ -166,6 +167,13 @@ The app displays a table with:
 ### Real-time Status
 - 🟢 **Live**: Real-time GPS data
 - 🔵 **Scheduled**: Timetable data
+
+### Urgent Departure Alert
+- Buses arriving in **less than 5 minutes** are highlighted with:
+  - 🟢 Green row background with subtle pulse animation
+  - **Extra bold** time remaining text
+  - Darker green text color for emphasis
+- Makes it easy to spot buses you need to rush for!
 
 ### Responsive Design
 - Desktop: Full table view

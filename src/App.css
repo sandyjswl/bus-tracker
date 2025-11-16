@@ -162,6 +162,26 @@
   background: #fff3cd;
 }
 
+.departures-table tbody tr.urgent-bus {
+  background: #c8e6c9 !important;
+  font-weight: 600;
+  animation: urgentPulse 2s ease-in-out infinite;
+}
+
+.departures-table tbody tr.urgent-bus:hover {
+  background: #a5d6a7 !important;
+  transform: scale(1.02);
+}
+
+@keyframes urgentPulse {
+  0%, 100% { 
+    background: #c8e6c9;
+  }
+  50% { 
+    background: #b8d6ba;
+  }
+}
+
 .departures-table td {
   padding: 1rem;
   font-size: 1rem;
@@ -216,6 +236,12 @@
 
 .time-remaining strong {
   font-weight: 700;
+}
+
+.time-remaining strong.urgent-time {
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: #1b5e20;
 }
 
 .status {
