@@ -6,6 +6,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [lastUpdated, setLastUpdated] = useState(null)
+  const [selectedFilter, setSelectedFilter] = useState('all')
   const [stopInfo, setStopInfo] = useState({ 
     stops: [
       { name: 'Keskturg', id: '11612' },
@@ -14,6 +15,17 @@ function App() {
       { name: 'Lootsa', id: '127' }
     ]
   })
+
+  // Get time-based greeting
+  const getGreeting = () => {
+    const now = new Date()
+    const estonianTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Tallinn' }))
+    const hour = estonianTime.getHours()
+    
+    if (hour >= 5 && hour < 12) return 'Good Morning'
+    if (hour >= 12 && hour < 18) return 'Good Afternoon'
+    return 'Good Evening'
+  }
 
   const parseDeparturesFromResponse = (textData, stopName) => {
     const lines = textData.trim().split('\n')
@@ -198,11 +210,61 @@ function App() {
 
         {departures.length > 0 && (
           <div className="table-container">
-            <h2>Upcoming Departures</h2>
+            {/* Greeting and Filter Section */}
+            <div className="greeting-section">
+              <h2 className="greeting-text">
+                {getGreeting()}, Sandeep. Where are you going?
+              </h2>
+              <div className="filter-buttons">
+                <button 
+                  className={`filter-btn ${selectedFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setSelectedFilter('all')}
+                >
+                  All Routes
+                </button>
+                <button 
+                  className={`filter-btn ${selectedFilter === 'office' ? 'active' : ''}`}
+                  onClick={() => setSelectedFilter('office')}
+                >
+                  💼 To Office
+                </button>
+                <button 
+                  className={`filter-btn ${selectedFilter === 'home' ? 'active' : ''}`}
+                  onClick={() => setSelectedFilter('home')}
+                >
+                  🏠 Office to Home
+                </button>
+                <button 
+                  className={`filter-btn ${selectedFilter === 'gym' ? 'active' : ''}`}
+                  onClick={() => setSelectedFilter('gym')}
+                >
+                  💪 Gym
+                </button>
+                <button 
+                  className={`filter-btn ${selectedFilter === 'gym-home' ? 'active' : ''}`}
+                  onClick={() => setSelectedFilter('gym-home')}
+                >
+                  🏋️ Gym to Home
+                </button>
+              </div>
+            </div>
             
             {/* Mobile Card View */}
             <div className="mobile-cards">
-              {departures.map((departure, index) => {
+              {departures.filter(departure => {
+                if (selectedFilter === 'all') return true
+                
+                // Get the custom label for this departure
+                const key = `${departure.busNumber}-${departure.destination}-${departure.stopName}`
+                const labelMapping = {
+                  '39-Vana-Lõuna-Keskturg': 'office',
+                  '39-Liikuri-Veerenni': 'home',
+                  '15-Sõjamäe-Keskturg': 'gym',
+                  '15-Estonia-Lootsa': 'gym-home'
+                }
+                
+                return labelMapping[key] === selectedFilter
+              }).map((departure, index) => {
                 const timeRemaining = departure.timeRemainingMinutes
                 const isUrgent = timeRemaining < 5
                 const isApproaching = timeRemaining < 10
@@ -367,8 +429,18 @@ function App() {
               </tbody>
             </table>
 
-            {departures.length === 0 && (
-              <p className="no-results">No upcoming departures found.</p>
+            {departures.filter(departure => {
+              if (selectedFilter === 'all') return true
+              const key = `${departure.busNumber}-${departure.destination}-${departure.stopName}`
+              const labelMapping = {
+                '39-Vana-Lõuna-Keskturg': 'office',
+                '39-Liikuri-Veerenni': 'home',
+                '15-Sõjamäe-Keskturg': 'gym',
+                '15-Estonia-Lootsa': 'gym-home'
+              }
+              return labelMapping[key] === selectedFilter
+            }).length === 0 && (
+              <p className="no-results">No departures found for this filter. Try selecting a different route.</p>
             )}
           </div>
         )}
