@@ -19,9 +19,10 @@ function App() {
     const lines = textData.trim().split('\n')
     const departures = []
     
-    // Get current time in seconds since midnight
+    // Get current time in Estonian timezone (Europe/Tallinn)
     const now = new Date()
-    const currentTimeInSeconds = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds()
+    const estonianTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Tallinn' }))
+    const currentTimeInSeconds = (estonianTime.getHours() * 3600) + (estonianTime.getMinutes() * 60) + estonianTime.getSeconds()
     
     for (const line of lines) {
       // Skip header and stop info lines
@@ -158,7 +159,12 @@ function App() {
         </div>
         {lastUpdated && (
           <div className="last-updated">
-            Last updated: {lastUpdated.toLocaleTimeString()}
+            Last updated: {lastUpdated.toLocaleTimeString('en-US', { 
+              timeZone: 'Europe/Tallinn',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit'
+            })} (Tallinn time)
             {loading && <span className="updating"> (updating...)</span>}
           </div>
         )}

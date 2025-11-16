@@ -12,6 +12,7 @@ A real-time bus departure tracker for Tallinn's public transport system, trackin
 
 - ✅ **Real-time bus departure information** from Tallinn transport API
 - ✅ **Auto-refresh every 30 seconds** to keep data current
+- ✅ **Estonian timezone (Europe/Tallinn)** - All times displayed in Tallinn local time
 - ✅ **Clean table layout** displaying all departure information
 - ✅ **Live data indicators** showing realtime vs scheduled departures
 - ✅ **Time remaining calculations** (e.g., "18 min", "Now")
@@ -232,8 +233,9 @@ Each card features:
 
 ### Auto-Refresh
 - Updates every 30 seconds automatically
-- Shows last update time
+- Shows last update time in **Tallinn timezone** (Europe/Tallinn)
 - Loading indicator during refresh
+- Accurate time calculations regardless of your location
 
 ## Contributing
 
