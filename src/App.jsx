@@ -9,7 +9,9 @@ function App() {
   const [stopInfo, setStopInfo] = useState({ 
     stops: [
       { name: 'Keskturg', id: '11612' },
-      { name: 'Keskturg', id: '11611' }
+      { name: 'Keskturg', id: '11611' },
+      { name: 'Veerenni', id: '1326' },
+      { name: 'Lootsa', id: '127' }
     ]
   })
 
@@ -85,7 +87,9 @@ function App() {
       const timestamp = Date.now()
       const stops = [
         { id: '11612', name: 'Keskturg' },
-        { id: '11611', name: 'Keskturg' }
+        { id: '11611', name: 'Keskturg' },
+        { id: '1326', name: 'Veerenni' },
+        { id: '127', name: 'Lootsa' }
       ]
       
       // Fetch from all stops in parallel
@@ -111,10 +115,15 @@ function App() {
       // Sort by time remaining
       allDepartures.sort((a, b) => a.timeRemainingMinutes - b.timeRemainingMinutes)
       
-      // Filter for bus 15 and 39 only
-      const filteredDepartures = allDepartures.filter(d => 
-        d.busNumber === '15' || d.busNumber === '39'
-      )
+      // Filter for bus 15 and 39, excluding 39-Liikuri from Keskturg
+      const filteredDepartures = allDepartures.filter(d => {
+        // Exclude bus 39 to Liikuri from Keskturg stop
+        if (d.busNumber === '39' && d.destination === 'Liikuri' && d.stopName === 'Keskturg') {
+          return false
+        }
+        // Include all bus 15 and 39
+        return d.busNumber === '15' || d.busNumber === '39'
+      })
       
       setDepartures(filteredDepartures)
       setLastUpdated(new Date())
@@ -144,7 +153,7 @@ function App() {
           <h1>🚌 Tallinn Bus Tracker</h1>
           <p className="subtitle">Real-time Departures - Bus 15 & 39</p>
           <p className="stop-id">
-            Tracking: {stopInfo.stops.map(s => s.name).join(' • ')}
+            Tracking: {[...new Set(stopInfo.stops.map(s => s.name))].join(' • ')}
           </p>
         </div>
         {lastUpdated && (
@@ -185,6 +194,133 @@ function App() {
           <div className="table-container">
             <h2>Upcoming Departures</h2>
             
+            {/* Mobile Card View */}
+            <div className="mobile-cards">
+              {departures.map((departure, index) => {
+                const timeRemaining = departure.timeRemainingMinutes
+                const isUrgent = timeRemaining < 5
+                const isApproaching = timeRemaining < 10
+                
+                // Generate unique color based on bus number + destination
+                const getRouteColor = (busNum, dest, stopName) => {
+                  const key = `${busNum}-${dest}-${stopName}`
+                  const colors = {
+                    '15-Estonia-Keskturg': 'route-purple',
+                    '15-Sõjamäe-Keskturg': 'route-orange',
+                    '15-Estonia-Lootsa': 'route-indigo',
+                    '39-Vana-Lõuna-Keskturg': 'route-pink',
+                    '39-Liikuri-Veerenni': 'route-teal'
+                    // 39-Liikuri-Keskturg removed (filtered out)
+                  }
+                  return colors[key] || 'route-purple'
+                }
+                
+                // Get status badge based on time remaining
+                const getStatusBadge = () => {
+                  if (timeRemaining < 10) {
+                    // Less than 10 minutes - show as "Approaching"
+                    return <span className="approaching-badge">🚌 Approaching</span>
+                  } else if (timeRemaining >= 10 && timeRemaining < 20) {
+                    // Between 10-20 minutes - show as "Coming Soon"
+                    return <span className="soon-badge">🕐 Coming Soon</span>
+                  } else {
+                    // More than 20 minutes - show scheduled
+                    return <span className="scheduled-badge">🔵 Scheduled</span>
+                  }
+                }
+                
+                // Calculate progress percentage for buses arriving in < 10 minutes
+                // 10 min = 0%, 1 min = 100%
+                const showProgressBar = isApproaching
+                const progressPercentage = showProgressBar 
+                  ? Math.max(0, Math.min(100, ((10 - timeRemaining) / 9) * 100))
+                  : 0
+                
+                const routeColorClass = getRouteColor(departure.busNumber, departure.destination, departure.stopName)
+                
+                // Determine card class based on time and stop
+                let cardClass = 'departure-card-mobile'
+                if (isUrgent) {
+                  cardClass += ' urgent'
+                } else if (isApproaching) {
+                  cardClass += ' approaching'
+                }
+                
+                // Add stop-specific class for styling
+                let stopClass = 'stop-keskturg'
+                if (departure.stopName === 'Veerenni') stopClass = 'stop-veerenni'
+                if (departure.stopName === 'Lootsa') stopClass = 'stop-lootsa'
+                cardClass += ` ${stopClass}`
+                
+                // Get custom label based on route
+                const getCustomLabel = (busNum, dest, stopName) => {
+                  const key = `${busNum}-${dest}-${stopName}`
+                  const labels = {
+                    '39-Vana-Lõuna-Keskturg': { text: 'To Office', icon: '💼', color: 'office' },
+                    '39-Liikuri-Veerenni': { text: 'Office to Home', icon: '🏠', color: 'home' },
+                    '15-Sõjamäe-Keskturg': { text: 'Gym', icon: '💪', color: 'gym' },
+                    '15-Estonia-Lootsa': { text: 'Gym to Home', icon: '🏋️', color: 'gym-home' }
+                  }
+                  return labels[key] || null
+                }
+                
+                const customLabel = getCustomLabel(departure.busNumber, departure.destination, departure.stopName)
+                
+                return (
+                  <div key={`mobile-${index}`} className={cardClass}>
+                    {customLabel && (
+                      <div className={`custom-label ${customLabel.color}`}>
+                        <span className="label-icon">{customLabel.icon}</span>
+                        <span className="label-text">{customLabel.text}</span>
+                      </div>
+                    )}
+                    <div className="departure-card-mobile-header">
+                      <div className="departure-card-mobile-bus">
+                        <span className={`bus-badge ${routeColorClass}`}>{departure.busNumber}</span>
+                      </div>
+                      <div className="departure-card-mobile-destination">{departure.destination}</div>
+                      <span className={`stop-indicator ${stopClass}`}>
+                        📍 {departure.stopName}
+                      </span>
+                    </div>
+                    
+                    <div className="departure-card-mobile-time">
+                      <div className="departure-card-mobile-time-remaining">
+                        {departure.timeRemaining}
+                      </div>
+                      <div className="departure-card-mobile-expected">
+                        {departure.expectedTime}
+                      </div>
+                    </div>
+                    
+                    {/* Progress Bar - Only show for buses arriving in < 10 minutes */}
+                    {showProgressBar && (
+                      <div className="progress-container">
+                        <div className="progress-bar">
+                          <div className="progress-fill" style={{ width: `${progressPercentage}%` }}></div>
+                          <div className="progress-bus" style={{ left: `${progressPercentage}%` }}>
+                            🚌
+                          </div>
+                        </div>
+                        <div className="progress-labels">
+                          <span className="progress-start">Start</span>
+                          <span className="progress-end">📍 Keskturg</span>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="departure-card-mobile-footer">
+                      <div className="departure-card-mobile-stop">{departure.stopName}</div>
+                      <div className="departure-card-mobile-status">
+                        {getStatusBadge()}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            
+            {/* Desktop Table View */}
             <table className="departures-table">
               <thead>
                 <tr>

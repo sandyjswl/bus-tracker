@@ -3,8 +3,10 @@
 A real-time bus departure tracker for Tallinn's public transport system, tracking **Route 15** and **Route 39** at multiple stops. The app automatically refreshes every 30 seconds to show the latest departure information in a clean table format.
 
 **Tracked Stops:**
-- **Keskturg** (Stop ID: 11612) - Bus 15 (to Estonia) & Bus 39 (to Vana-Lõuna)
+- **Keskturg** (Stop ID: 11612) - Bus 15 (to Estonia) & Bus 39 (to Vana-Lõuna only)
 - **Keskturg** (Stop ID: 11611) - Bus 15 (to Sõjamäe) - opposite direction
+- **Veerenni** (Stop ID: 1326) - Bus 39 (to Liikuri only)
+- **Lootsa** (Stop ID: 127) - Bus 15 (to Estonia)
 
 ## Features
 
@@ -14,7 +16,9 @@ A real-time bus departure tracker for Tallinn's public transport system, trackin
 - ✅ **Live data indicators** showing realtime vs scheduled departures
 - ✅ **Time remaining calculations** (e.g., "18 min", "Now")
 - ✅ **Expected departure times** in HH:MM format
-- ✅ **Responsive design** for all devices
+- ✅ **Fully responsive design** - beautiful on desktop, tablet, and mobile
+- ✅ **Stop visual differentiation** - color-coded accents for each stop location
+- ✅ **Custom route labels** - personalized labels for frequent routes (To Office, To Home, Gym)
 - ✅ **Error handling** with retry functionality
 - ✅ **Simple architecture** - frontend only, no backend needed!
 - ✅ **Urgent departure highlighting** - buses arriving in <5 minutes highlighted in green with bold text
@@ -64,8 +68,12 @@ The built files will be in the `dist` folder, ready to deploy to any static host
 The app fetches **real-time data** directly from the Tallinn transport SIRI API:
 - **API Endpoint**: `https://transport.tallinn.ee/siri-stop-departures.php`
 - **Stops Tracked**: 
-  - 11612 (Keskturg) - Bus 15 (to Estonia) & Bus 39 (to Vana-Lõuna)
+  - 11612 (Keskturg) - Bus 15 (to Estonia) & Bus 39 (to Vana-Lõuna only)
   - 11611 (Keskturg) - Bus 15 (to Sõjamäe) - opposite direction
+  - 1326 (Veerenni) - Bus 39 (to Liikuri only)
+  - 127 (Lootsa) - Bus 15 (to Estonia)
+  
+Note: Bus 39 to Liikuri from Keskturg is filtered out (only shown from Veerenni)
 - **Data Format**: CSV-like response with real-time departure information
 - **Parallel Fetching**: Fetches from multiple stops simultaneously for better performance
 
@@ -155,29 +163,72 @@ The app displays a table with:
 |-----|-------------|------|---------------|----------------|--------|
 | 15 | Sõjamäe | Keskturg | 13:06 | 1 min | 🟢 Live |
 | 39 | Vana-Lõuna | Keskturg | 13:08 | 2 min | 🟢 Live |
+| 39 | Liikuri | Veerenni | 13:15 | 12 min | 🕐 Coming Soon |
 | 15 | Estonia | Keskturg | 13:22 | 18 min | 🟢 Live |
-| 15 | Sõjamäe | Keskturg | 13:41 | 37 min | 🔵 Scheduled |
 
 ## Features in Detail
 
 ### Color-Coded Bus Routes
-- **Bus 15**: Purple gradient badge
-- **Bus 39**: Pink gradient badge
+Different colors for each route and destination combination (mobile view):
+- **Bus 15 → Estonia** (Keskturg): Purple gradient 💜
+- **Bus 15 → Sõjamäe** (Keskturg): Orange gradient 🧡
+- **Bus 39 → Vana-Lõuna** (Keskturg): Pink gradient 💗
+- **Bus 39 → Liikuri** (Veerenni): Teal gradient 💚
 
-### Real-time Status
-- 🟢 **Live**: Real-time GPS data
-- 🔵 **Scheduled**: Timetable data
+Consistent across all screen sizes with responsive grid layout.
 
-### Urgent Departure Alert
-- Buses arriving in **less than 5 minutes** are highlighted with:
-  - 🟢 Green row background with subtle pulse animation
-  - **Extra bold** time remaining text
-  - Darker green text color for emphasis
-- Makes it easy to spot buses you need to rush for!
+### Visual Progress Indicator (Mobile)
+- Progress bar **only appears for buses arriving in less than 10 minutes**
+- Animated bus emoji 🚌 moves along the bar showing journey progress
+- **10 minutes remaining** → Bus at start (0%)
+- **1 minute remaining** → Bus at stop (100%)
+- Progress bar turns green for urgent departures (< 5 min)
+- Smooth transitions as time updates every 30 seconds
+
+### Dynamic Status Indicators (Mobile)
+Status badges change based on how soon the bus is arriving:
+- **< 10 minutes**: 🚌 **Approaching** (green badge with gradient)
+  - Card background turns light green
+- **10-20 minutes**: 🕐 **Coming Soon** (orange badge)
+- **> 20 minutes**: 🔵 **Scheduled** (blue badge)
+
+All views show consistent card-based design with the same visual indicators and color coding.
+
+### Visual Urgency Indicators
+All cards (mobile, tablet, desktop):
+- **< 5 minutes** (Urgent): Darker green gradient with pulse animation
+- **5-10 minutes** (Approaching): Light green gradient background
+- **> 10 minutes**: Standard white background with stop-specific accent colors
+
+Consistent visual language across all devices.
 
 ### Responsive Design
-- Desktop: Full table view
-- Mobile: Stacked card view
+Beautiful card-based layout across all devices:
+- **Desktop (> 1024px)**: 3-column grid of cards
+- **Tablet (641-1024px)**: 2-column grid of cards
+- **Mobile (< 640px)**: Single column of cards
+
+Each card features:
+  - Large, touch-friendly cards
+  - Prominent time remaining display
+  - **Custom route labels** for personal routes:
+    - 💼 **To Office**: Bus 39 → Vana-Lõuna (Keskturg) - Blue badge
+    - 🏠 **Office to Home**: Bus 39 → Liikuri (Veerenni) - Orange badge
+    - 💪 **Gym**: Bus 15 → Sõjamäe (Keskturg) - Red badge
+    - 🏋️ **Gym to Home**: Bus 15 → Estonia (Lootsa) - Purple badge
+  - **Visual progress bar** showing bus journey progress with animated bus emoji
+  - **Color-coded route badges** - different colors for each bus/destination combo
+    - Bus 15 → Estonia: Purple 💜
+    - Bus 15 → Sõjamäe: Orange 🧡
+    - Bus 39 → Vana-Lõuna: Pink 💗
+  - **Stop differentiation** with visual indicators:
+    - 📍 **Keskturg**: Blue accent border & badge, subtle blue background tint
+    - 📍 **Veerenni**: Teal accent border & badge, subtle teal background tint
+    - 📍 **Lootsa**: Purple accent border & badge, subtle purple background tint
+  - Easy-to-read destination and bus numbers with proper spacing
+  - Swipe-friendly spacing
+  - Smooth animations
+  - Urgent departures highlighted with green gradient background
 
 ### Auto-Refresh
 - Updates every 30 seconds automatically
