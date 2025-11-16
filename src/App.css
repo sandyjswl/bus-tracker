@@ -824,7 +824,7 @@
 .progress-bus {
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scaleX(-1);
   font-size: 1.5rem;
   transition: left 1s ease-out;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
