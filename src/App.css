@@ -1,0 +1,334 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+  border-radius: 20px;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.header-content h1 {
+  font-size: 2.5rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.stop-id {
+  color: #888;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.last-updated {
+  margin-top: 1rem;
+  color: #888;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.updating {
+  color: #667eea;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.main-content {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.loading, .error, .no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(102, 126, 234, 0.3);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error {
+  color: #d32f2f;
+}
+
+.retry-button {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.retry-button:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* Table Styles */
+.table-container {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.table-container h2 {
+  color: #333;
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.departures-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.departures-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.departures-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.departures-table tbody tr {
+  background: white;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.departures-table tbody tr:hover {
+  background: #f8f9ff;
+  transform: scale(1.01);
+  box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+}
+
+.departures-table tbody tr.next-bus {
+  background: #fff8e1;
+  font-weight: 500;
+}
+
+.departures-table tbody tr.next-bus:hover {
+  background: #fff3cd;
+}
+
+.departures-table td {
+  padding: 1rem;
+  font-size: 1rem;
+  color: #333;
+}
+
+.bus-number {
+  text-align: center;
+}
+
+.bus-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* Different colors for different bus routes */
+.bus-badge.bus-15 {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bus-badge.bus-39 {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.destination {
+  font-weight: 500;
+  color: #444;
+}
+
+.stop-name {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.expected-time {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  color: #555;
+}
+
+.time-remaining {
+  color: #667eea;
+  font-size: 1.1rem;
+}
+
+.time-remaining strong {
+  font-weight: 700;
+}
+
+.status {
+  text-align: center;
+}
+
+.realtime-badge,
+.scheduled-badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.realtime-badge {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.scheduled-badge {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.no-results {
+  text-align: center;
+  padding: 2rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* Footer */
+.footer {
+  margin-top: 2rem;
+  text-align: center;
+  color: white;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.footer p {
+  margin: 0.5rem 0;
+}
+
+.data-source a {
+  color: white;
+  text-decoration: underline;
+}
+
+.data-source a:hover {
+  opacity: 0.8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .header-content h1 {
+    font-size: 2rem;
+  }
+  
+  .departures-table {
+    font-size: 0.9rem;
+  }
+  
+  .departures-table th,
+  .departures-table td {
+    padding: 0.75rem 0.5rem;
+  }
+  
+  .bus-badge {
+    padding: 0.4rem 0.8rem;
+    font-size: 1rem;
+  }
+  
+  /* Stack table on very small screens */
+  @media (max-width: 600px) {
+    .departures-table thead {
+      display: none;
+    }
+    
+    .departures-table,
+    .departures-table tbody,
+    .departures-table tr,
+    .departures-table td {
+      display: block;
+      width: 100%;
+    }
+    
+    .departures-table tr {
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .departures-table td {
+      text-align: left;
+      padding-left: 50%;
+      position: relative;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .departures-table td:before {
+      content: attr(data-label);
+      position: absolute;
+      left: 1rem;
+      font-weight: 600;
+      color: #667eea;
+    }
+    
+    .bus-number,
+    .status {
+      text-align: left;
+    }
+  }
+}
