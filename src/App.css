@@ -118,6 +118,22 @@
   margin-bottom: 1.5rem;
 }
 
+.stop-section {
+  margin-bottom: 3rem;
+}
+
+.stop-section:last-child {
+  margin-bottom: 0;
+}
+
+.stop-section-title {
+  font-size: 1.8rem;
+  color: #333;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid #667eea;
+}
+
 /* Greeting and Filter Section */
 .greeting-section {
   margin-bottom: 2rem;

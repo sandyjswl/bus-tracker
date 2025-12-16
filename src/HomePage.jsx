@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react'
 import './HomePage.css'
 
 function HomePage() {
-  const [selectedFilter, setSelectedFilter] = useState('office')
   const [departures, setDepartures] = useState([])
-  const [gymOccupancy, setGymOccupancy] = useState(null)
   const [weather, setWeather] = useState(null)
   const [loading, setLoading] = useState(true)
   const [lastUpdated, setLastUpdated] = useState(null)
@@ -84,10 +82,8 @@ function HomePage() {
       
       const timestamp = Date.now()
       const stops = [
-        { id: '11612', name: 'Keskturg' },
-        { id: '11611', name: 'Keskturg' },
-        { id: '1326', name: 'Veerenni' },
-        { id: '127', name: 'Lootsa' }
+        { id: '4557', name: 'Lennusadam' },
+        { id: '1326', name: 'Veerenni' }
       ]
       
       const fetchPromises = stops.map(stop => 
@@ -107,12 +103,8 @@ function HomePage() {
       const allDepartures = results.flat()
       allDepartures.sort((a, b) => a.timeRemainingMinutes - b.timeRemainingMinutes)
       
-      const filteredDepartures = allDepartures.filter(d => {
-        if (d.busNumber === '39' && d.destination === 'Liikuri' && d.stopName === 'Keskturg') {
-          return false
-        }
-        return d.busNumber === '15' || d.busNumber === '39'
-      })
+      // Filter for bus 73 only
+      const filteredDepartures = allDepartures.filter(d => d.busNumber === '73')
       
       setDepartures(filteredDepartures)
       setLastUpdated(new Date())
@@ -123,39 +115,6 @@ function HomePage() {
     }
   }
 
-  const fetchGymOccupancy = async () => {
-    try {
-      const proxyUrl = 'https://corsproxy.io/?'
-      const url = 'https://www.myfitness.ee/en/myfitness-club-occupancy/'
-      const response = await fetch(proxyUrl + encodeURIComponent(url))
-      
-      if (!response.ok) return
-      
-      const htmlText = await response.text()
-      const parser = new DOMParser()
-      const doc = parser.parseFromString(htmlText, 'text/html')
-      
-      const clubElements = doc.querySelectorAll('ul li')
-      
-      for (const element of clubElements) {
-        const nameElement = element.querySelector('h2')
-        if (!nameElement) continue
-        
-        const fullName = nameElement.textContent.trim()
-        const name = fullName.replace(/^##\s*/, '')
-        
-        if (name === 'MyFitness Ülemiste City') {
-          const occupancyText = element.textContent.match(/Current occupancy\s+(\d+)%/)
-          if (occupancyText && occupancyText[1]) {
-            setGymOccupancy(parseInt(occupancyText[1]))
-          }
-          break
-        }
-      }
-    } catch (err) {
-      console.error('Error fetching gym occupancy:', err)
-    }
-  }
 
   const fetchWeather = async () => {
     try {
@@ -214,41 +173,21 @@ function HomePage() {
 
   useEffect(() => {
     fetchDepartures()
-    fetchGymOccupancy()
     fetchWeather()
     
     const busInterval = setInterval(fetchDepartures, 30000)
-    const gymInterval = setInterval(fetchGymOccupancy, 120000)
     const weatherInterval = setInterval(fetchWeather, 600000) // Update every 10 minutes
     
     return () => {
       clearInterval(busInterval)
-      clearInterval(gymInterval)
       clearInterval(weatherInterval)
     }
   }, [])
 
   const getFilteredDepartures = () => {
-    return departures.filter(departure => {
-      const key = `${departure.busNumber}-${departure.destination}-${departure.stopName}`
-      const labelMapping = {
-        '39-Vana-Lõuna-Keskturg': 'office',
-        '39-Liikuri-Veerenni': 'home',
-        '15-Sõjamäe-Keskturg': 'gym',
-        '15-Estonia-Lootsa': 'gym-home'
-      }
-      
-      return labelMapping[key] === selectedFilter
-    })
+    return departures
   }
 
-  const getGymMessage = () => {
-    if (gymOccupancy === null) return "Checking gym status..."
-    if (gymOccupancy < 20) return `Only ${gymOccupancy}% full - Perfect time to hit the gym! 💪`
-    if (gymOccupancy < 40) return `${gymOccupancy}% full - Good time to workout 👍`
-    if (gymOccupancy < 70) return `${gymOccupancy}% full - Moderate crowd`
-    return `${gymOccupancy}% full - It's busy, but you got this! 🔥`
-  }
 
   const filteredDepartures = getFilteredDepartures()
   const nextBus = filteredDepartures[0]
@@ -256,152 +195,72 @@ function HomePage() {
   return (
     <div className="home-page">
       <header className="home-header">
-        <p className="welcome-message">{getGreeting()}, Sandeep</p>
+        <p className="welcome-message">{getGreeting()}</p>
       </header>
 
       <div className="dashboard-grid">
-        {/* Bus Status Card */}
-        <div className="dashboard-card bus-card">
-          <h2 className="card-title">Where are you going?</h2>
+        {/* Bus Status Cards - Separate sections for each stop */}
+        {['Lennusadam', 'Veerenni'].map(stopName => {
+          const stopDepartures = filteredDepartures.filter(d => d.stopName === stopName)
           
-          <div className="filter-buttons-compact">
-            <button 
-              className={`filter-btn-compact ${selectedFilter === 'office' ? 'active' : ''}`}
-              onClick={() => setSelectedFilter('office')}
-            >
-              💼 Office
-            </button>
-            <button 
-              className={`filter-btn-compact ${selectedFilter === 'home' ? 'active' : ''}`}
-              onClick={() => setSelectedFilter('home')}
-            >
-              🏠 Home
-            </button>
-            <button 
-              className={`filter-btn-compact ${selectedFilter === 'gym' ? 'active' : ''}`}
-              onClick={() => setSelectedFilter('gym')}
-            >
-              💪 Gym
-            </button>
-            <button 
-              className={`filter-btn-compact ${selectedFilter === 'gym-home' ? 'active' : ''}`}
-              onClick={() => setSelectedFilter('gym-home')}
-            >
-              🏋️ Back
-            </button>
-          </div>
+          return (
+            <div key={stopName} className="dashboard-card bus-card">
+              <h2 className="card-title">🚌 Bus 73 - {stopName}</h2>
 
-          {loading && filteredDepartures.length === 0 ? (
-            <div className="loading-state">Loading...</div>
-          ) : filteredDepartures.length > 0 ? (
-            <div className="bus-cards-container">
-              {filteredDepartures.slice(0, 3).map((departure, index) => {
-                const timeRemaining = departure.timeRemainingMinutes
-                const isUrgent = timeRemaining < 5
-                const isApproaching = timeRemaining < 10
-                
-                const getRouteColor = (busNum, dest, stopName) => {
-                  const key = `${busNum}-${dest}-${stopName}`
-                  const colors = {
-                    '15-Estonia-Keskturg': 'route-purple',
-                    '15-Sõjamäe-Keskturg': 'route-orange',
-                    '15-Estonia-Lootsa': 'route-indigo',
-                    '39-Vana-Lõuna-Keskturg': 'route-pink',
-                    '39-Liikuri-Veerenni': 'route-teal'
-                  }
-                  return colors[key] || 'route-purple'
-                }
-                
-                const getCustomLabel = (busNum, dest, stopName) => {
-                  const key = `${busNum}-${dest}-${stopName}`
-                  const labels = {
-                    '39-Vana-Lõuna-Keskturg': { text: 'To Office', icon: '💼', color: 'office' },
-                    '39-Liikuri-Veerenni': { text: 'Office to Home', icon: '🏠', color: 'home' },
-                    '15-Sõjamäe-Keskturg': { text: 'Gym', icon: '💪', color: 'gym' },
-                    '15-Estonia-Lootsa': { text: 'Gym to Home', icon: '🏋️', color: 'gym-home' }
-                  }
-                  return labels[key] || null
-                }
-                
-                const routeColorClass = getRouteColor(departure.busNumber, departure.destination, departure.stopName)
-                const customLabel = getCustomLabel(departure.busNumber, departure.destination, departure.stopName)
-                
-                let cardClass = 'bus-card-compact'
-                if (isUrgent) {
-                  cardClass += ' urgent'
-                } else if (isApproaching) {
-                  cardClass += ' approaching'
-                }
-                
-                const showProgressBar = isApproaching
-                const progressPercentage = showProgressBar 
-                  ? Math.max(0, Math.min(100, ((10 - timeRemaining) / 9) * 100))
-                  : 0
-                
-                return (
-                  <div key={index} className={cardClass}>
-                    {customLabel && (
-                      <div className={`custom-label-compact ${customLabel.color}`}>
-                        <span className="label-icon">{customLabel.icon}</span>
-                        <span className="label-text">{customLabel.text}</span>
-                      </div>
-                    )}
-                    <div className="bus-card-header">
-                      <span className={`bus-badge ${routeColorClass}`}>{departure.busNumber}</span>
-                      <span className="bus-destination-compact">{departure.destination}</span>
-                    </div>
-                    <div className="bus-card-time">
-                      <span className="time-remaining-compact">{departure.timeRemaining}</span>
-                      <span className="expected-time-compact">{departure.expectedTime}</span>
-                    </div>
-                    {showProgressBar && (
-                      <div className="progress-bar-compact">
-                        <div className="progress-fill-compact" style={{ width: `${progressPercentage}%` }}></div>
-                        <div className="progress-bus-compact" style={{ left: `${progressPercentage}%` }}>
-                          🚌
+              {loading && stopDepartures.length === 0 ? (
+                <div className="loading-state">Loading...</div>
+              ) : stopDepartures.length > 0 ? (
+                <div className="bus-cards-container">
+                  {stopDepartures.slice(0, 3).map((departure, index) => {
+                    const timeRemaining = departure.timeRemainingMinutes
+                    const isUrgent = timeRemaining < 5
+                    const isApproaching = timeRemaining < 10
+                    
+                    let cardClass = 'bus-card-compact'
+                    if (isUrgent) {
+                      cardClass += ' urgent'
+                    } else if (isApproaching) {
+                      cardClass += ' approaching'
+                    }
+                    
+                    const showProgressBar = isApproaching
+                    const progressPercentage = showProgressBar 
+                      ? Math.max(0, Math.min(100, ((10 - timeRemaining) / 9) * 100))
+                      : 0
+                    
+                    return (
+                      <div key={index} className={cardClass}>
+                        <div className="bus-card-header">
+                          <span className="bus-badge route-purple">{departure.busNumber}</span>
+                          <span className="bus-destination-compact">{departure.destination}</span>
+                        </div>
+                        <div className="bus-card-time">
+                          <span className="time-remaining-compact">{departure.timeRemaining}</span>
+                          <span className="expected-time-compact">{departure.expectedTime}</span>
+                        </div>
+                        {showProgressBar && (
+                          <div className="progress-bar-compact">
+                            <div className="progress-fill-compact" style={{ width: `${progressPercentage}%` }}></div>
+                            <div className="progress-bus-compact" style={{ left: `${progressPercentage}%` }}>
+                              🚌
+                            </div>
+                          </div>
+                        )}
+                        <div className="bus-card-footer">
+                          <span className="stop-badge-compact">📍 {departure.stopName}</span>
                         </div>
                       </div>
-                    )}
-                    <div className="bus-card-footer">
-                      <span className="stop-badge-compact">📍 {departure.stopName}</span>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="no-bus">No buses available for this route</div>
-          )}
-          
-          <a href="/busStatus" className="view-all-link">View all departures →</a>
-        </div>
-
-        {/* Gym Occupancy Card */}
-        <div className="dashboard-card gym-card">
-          <h2 className="card-title">🏋️ MyFitness Ülemiste</h2>
-          
-          {gymOccupancy !== null ? (
-            <div className="gym-info">
-              <div className="occupancy-display">
-                <div className="occupancy-number">{gymOccupancy}%</div>
-                <div className="occupancy-label">Current Occupancy</div>
-              </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="no-bus">No buses available for Bus 73 at {stopName}</div>
+              )}
               
-              <div className="progress-bar-gym">
-                <div 
-                  className={`progress-fill-gym ${gymOccupancy < 30 ? 'low' : gymOccupancy < 70 ? 'medium' : 'high'}`}
-                  style={{ width: `${gymOccupancy}%` }}
-                ></div>
-              </div>
-              
-              <p className="gym-message">{getGymMessage()}</p>
+              <a href="/busStatus" className="view-all-link">View all departures →</a>
             </div>
-          ) : (
-            <div className="loading-state">Loading gym status...</div>
-          )}
-          
-          <a href="/clubs" className="view-all-link">View all gyms →</a>
-        </div>
+          )
+        })}
 
         {/* Weather Card */}
         <div className="dashboard-card weather-card">
